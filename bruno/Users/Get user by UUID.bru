@@ -1,0 +1,70 @@
+meta {
+  name: Get user by UUID
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/user/id/{{userUUID}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("userUUID");
+    expect(res.getBody()).to.have.property("firstName");
+    expect(res.getBody()).to.have.property("roles");
+  });
+}
+
+docs {
+  # Get user by UUID
+
+  `GET /api/v1/users/user/id/{{userUUID}}`
+
+  Returns the full profile, including inactive users.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | userUUID | User UUID |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "userUUID": "3f0c...",
+    "firstName": "Juan",
+    "motherSurname": "Santos",
+    "fatherSurname": "Dela Cruz",
+    "husbandSurname": "",
+    "username": "jdelacruz",
+    "email": "juan@example.com",
+    "addressLine1": "123 Rizal St",
+    "addressLine2": "Centro",
+    "addressLine3": "Cagayan",
+    "contactNumber": "09171234567",
+    "birthDate": "1995-05-20",
+    "sex": "MALE",
+    "roles": null
+  }
+  ```
+
+  `roles` is always `null` here. Use **Get roles of a user**.
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Not found | User doesn't exist. |
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

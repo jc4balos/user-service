@@ -1,0 +1,67 @@
+meta {
+  name: Get user by username
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/user/{{username}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("userUUID", res.getBody().userUUID);
+  }
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("userUUID");
+    expect(res.getBody()).to.have.property("username");
+    expect(res.getBody()).to.have.property("email");
+    expect(res.getBody()).to.have.property("isActive");
+  });
+}
+
+docs {
+  # Get user by username
+
+  `GET /api/v1/users/user/{{username}}`
+
+  Returns account details for one username, including inactive users. The password is not returned.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | username | Exact username |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "userUUID": "3f0c...",
+    "username": "jdelacruz",
+    "email": "juan@example.com",
+    "isActive": true
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Not found | User <username> doesn't exist. |
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Test endpoint
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/test
+  body: none
+  auth: none
+}
+
+docs {
+  # Test endpoint
+
+  `GET /api/v1/users/test`
+
+  Debug endpoint. The code intends to return the plain text `You Bypassed JWTFilter!!`.
+
+  **Likely broken:** the method is `@Async` but returns `String`, which current Spring versions reject, so expect a `500` (older versions return an empty body). No test is attached. Consider removing this endpoint.
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

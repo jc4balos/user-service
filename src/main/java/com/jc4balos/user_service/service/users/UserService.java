@@ -10,6 +10,7 @@ import com.jc4balos.user_service.dto.request.user.ChangePasswordDto;
 import com.jc4balos.user_service.dto.request.user.LoginDto;
 import com.jc4balos.user_service.dto.request.user.ModifyUserInfoDto;
 import com.jc4balos.user_service.dto.request.user.NewUserDto;
+import com.jc4balos.user_service.dto.request.user.ResetPasswordDto;
 
 @Service
 public interface UserService {
@@ -17,6 +18,8 @@ public interface UserService {
     CompletableFuture<ResponseEntity<?>> changeEmail(String userUUID, ChangeEmailDto changeEmailDto);
 
     CompletableFuture<ResponseEntity<?>> changePassword(String userUUID, ChangePasswordDto changePasswordDto);
+
+    CompletableFuture<ResponseEntity<?>> resetPassword(String userUUID, ResetPasswordDto resetPasswordDto);
 
     CompletableFuture<ResponseEntity<?>> createUser(NewUserDto newUserDto);
 

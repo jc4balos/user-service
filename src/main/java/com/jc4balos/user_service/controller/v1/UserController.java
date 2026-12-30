@@ -1,8 +1,10 @@
 package com.jc4balos.user_service.controller.v1;
 
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.validation.BindingResult;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,8 +24,10 @@ import com.jc4balos.user_service.dto.request.user.ChangePasswordDto;
 import com.jc4balos.user_service.dto.request.user.LoginDto;
 import com.jc4balos.user_service.dto.request.user.ModifyUserInfoDto;
 import com.jc4balos.user_service.dto.request.user.NewUserDto;
+import com.jc4balos.user_service.dto.request.user.ResetPasswordDto;
 import com.jc4balos.user_service.exception.ApplicationExceptionHandler;
 import com.jc4balos.user_service.service.users.UserService;
+import com.jc4balos.user_service.utils.JwtUtil;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +45,9 @@ public class UserController {
      */
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
 
     /**
      * @param newUserDto
@@ -132,6 +140,29 @@ public class UserController {
             return CompletableFuture.completedFuture(ApplicationExceptionHandler.handleBadRequest(bindingResult));
         }
 
+    }
+
+    /**
+     * Administrator reset: no old password needed, so the caller's token must
+     * carry the SYSTEM_ADMINISTRATOR role.
+     */
+    @PatchMapping("/reset-password/{userUUID}")
+    @Async
+    public CompletableFuture<ResponseEntity<?>> resetPassword(@PathVariable("userUUID") String userUUID,
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @Valid @RequestBody ResetPasswordDto resetPasswordDto,
+            BindingResult bindingResult) {
+        if (!jwtUtil.hasRole(authorization, "SYSTEM_ADMINISTRATOR")) {
+            return CompletableFuture.completedFuture(new ResponseEntity<>(
+                    Map.of("message", "Only a system administrator can reset passwords."), HttpStatus.FORBIDDEN));
+        }
+
+        if (!bindingResult.hasErrors()) {
+            return userService.resetPassword(userUUID, resetPasswordDto).exceptionally(
+                    e -> ApplicationExceptionHandler.handleCustomException(e));
+        } else {
+            return CompletableFuture.completedFuture(ApplicationExceptionHandler.handleBadRequest(bindingResult));
+        }
     }
 
     @GetMapping("/user/{username}")

@@ -1,0 +1,64 @@
+meta {
+  name: Get roles of a user
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/roles/user/{{userUUID}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("userUUID");
+    expect(res.getBody()).to.have.property("roles");
+  });
+}
+
+docs {
+  # Get roles of a user
+
+  `GET /api/v1/users/roles/user/{{userUUID}}`
+
+  Lists all roles assigned to a user, **including deactivated ones**.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | userUUID | User UUID |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "userUUID": "3f0c...",
+    "roles": [
+      {
+        "roleUUID": "9a1b...",
+        "roleName": "Administrator",
+        "roleDescription": "Full access",
+        "roleKey": "ADMIN"
+      }
+    ]
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | User not found | User doesn't exist. |
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

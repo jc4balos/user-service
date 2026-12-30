@@ -1,0 +1,78 @@
+meta {
+  name: Change email
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/users/change-email/{{userUUID}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "newEmail": "new.{{email}}"
+  }
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Change email
+
+  `PATCH /api/v1/users/change-email/{{userUUID}}`
+
+  Sets a new email address. No confirmation step.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | userUUID | User UUID |
+
+  ## Request body (JSON)
+
+  | Field | Type | Required | Rules / notes |
+  |---|---|---|---|
+  | newEmail | string | Yes | not blank, valid email |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "message": "jdelacruz email was successfully modified."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Not found | User doesn't exist. |
+  | 400 (expected) | Email used by another user | Raw database constraint message |
+
+  Validation failures return `400` with one entry per invalid field:
+
+  ```json
+  {
+    "message": {
+      "newEmail": "Email is not valid."
+    }
+  }
+  ```
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

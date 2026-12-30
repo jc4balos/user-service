@@ -1,0 +1,103 @@
+meta {
+  name: Register user
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "firstName": "Juan",
+    "motherSurname": "Santos",
+    "fatherSurname": "Dela Cruz",
+    "husbandSurname": "",
+    "username": "{{username}}",
+    "password": "{{password}}",
+    "email": "{{email}}",
+    "addressLine1": "123 Rizal St",
+    "addressLine2": "Centro",
+    "addressLine3": "Cagayan",
+    "contactNumber": "09171234567",
+    "birthDate": "1995-05-20",
+    "sex": "MALE"
+  }
+}
+
+script:pre-request {
+  const id = Date.now();
+  bru.setVar("username", `user${id}`);
+  bru.setVar("email", `user${id}@example.com`);
+  bru.setVar("password", "P@ssw0rd123");
+}
+
+tests {
+  test("returns 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Register user
+
+  `POST /api/v1/users/register`
+
+  Creates an active user. The password is stored as a BCrypt hash.
+
+  ## Request body (JSON)
+
+  | Field | Type | Required | Rules / notes |
+  |---|---|---|---|
+  | firstName | string | Yes | max 256 |
+  | fatherSurname | string | Yes | max 256 |
+  | motherSurname | string | No |  |
+  | husbandSurname | string | No |  |
+  | username | string | Yes | unique |
+  | password | string | Yes | no strength rule |
+  | email | string | Yes | valid email, unique |
+  | addressLine1-3 | string | No |  |
+  | contactNumber | string | Yes | max 16 (database limit) |
+  | birthDate | date | Yes | `YYYY-MM-DD` |
+  | sex | enum | Yes | `MALE` or `FEMALE` |
+
+  ## Success: 201 Created
+
+  ```json
+  {
+    "message": "User jdelacruz created successfully."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Username taken | Username already used. |
+  | 400 | Email taken | Email already used. |
+
+  Validation failures return `400` with one entry per invalid field:
+
+  ```json
+  {
+    "message": {
+      "firstName": "First name is required.",
+      "email": "Email should be valid"
+    }
+  }
+  ```
+
+  The response does not include the UUID. Use **Get user by username** to get it.
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

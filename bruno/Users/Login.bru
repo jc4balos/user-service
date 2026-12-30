@@ -1,0 +1,86 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/user/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{username}}",
+    "password": "{{password}}"
+  }
+}
+
+vars:pre-request {
+  baseUrl: https://localhost
+  username: test
+  password: secret
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("token", res.getBody().token);
+  }
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("token");
+  });
+}
+
+docs {
+  # Login
+  
+  `POST /api/v1/users/user/login`
+  
+  Checks the credentials and returns a signed JWT.
+  
+  ## Request body (JSON)
+  
+  | Field | Type | Required | Rules / notes |
+  |---|---|---|---|
+  | username | string | Yes |  |
+  | password | string | Yes |  |
+  
+  ## Success: 200 OK
+  
+  ```json
+  {
+    "message": "Login successful.",
+    "token": "<jwt>"
+  }
+  ```
+  
+  
+  
+  ## Token claims
+  
+  | Claim | Content |
+  |---|---|
+  | sub | username |
+  | user_uuid | user UUID |
+  | full_name | first, mother, father and husband surnames joined |
+  | roles | array of `{roleUUID, roleKey}` |
+  | iat / exp | issued and expiry times; lifetime is `JWT.EXPIRATION` (ms) |
+  
+  ## Errors
+  
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Unknown user, inactive user or wrong password | Incorrect username or password. Please try again. |
+  
+  
+  ## Authentication
+  
+  None enforced. `SecurityConfig` permits every request.
+}

@@ -1,0 +1,83 @@
+meta {
+  name: Create role
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/roles/create
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "roleName": "{{roleName}}",
+    "roleDescription": "Role created by Bruno",
+    "roleKey": "{{roleKey}}"
+  }
+}
+
+script:pre-request {
+  const id = Date.now();
+  bru.setVar("roleName", `Tester ${id}`);
+  bru.setVar("roleKey", `TESTER_${id}`);
+}
+
+tests {
+  test("returns 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Create role
+
+  `POST /api/v1/users/roles/create`
+
+  Creates an active role.
+
+  ## Request body (JSON)
+
+  | Field | Type | Required | Rules / notes |
+  |---|---|---|---|
+  | roleName | string | Yes | not blank, unique |
+  | roleDescription | string | Yes | not blank |
+  | roleKey | string | Yes | not blank, unique |
+
+  ## Success: 201 Created
+
+  ```json
+  {
+    "message": "Role Administrator created successfully."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Key taken | Role key already used. |
+  | 400 | Name taken | Role name already used. |
+
+  Validation failures return `400` with one entry per invalid field:
+
+  ```json
+  {
+    "message": {
+      "roleKey": "Role key is not valid."
+    }
+  }
+  ```
+
+  The response does not include the UUID. Use **Get all roles** to get it.
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}
