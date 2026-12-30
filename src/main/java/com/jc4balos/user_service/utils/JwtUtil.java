@@ -3,6 +3,9 @@ package com.jc4balos.user_service.utils;
 import java.security.Key;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+
+import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -40,6 +43,26 @@ public class JwtUtil {
             e.printStackTrace();
             // Handle exceptions related to JWT generation
             throw new RuntimeException("Error generating JWT token", e);
+        }
+    }
+
+    /** True only for a validly signed, unexpired Bearer token that carries the role. */
+    public boolean hasRole(String authorization, String roleKey) {
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            return false;
+        }
+        try {
+            List<?> roles = Jwts.parser()
+                    .verifyWith((SecretKey) getSigningKey())
+                    .build()
+                    .parseSignedClaims(authorization.substring(7).trim())
+                    .getPayload()
+                    .get("roles", List.class);
+
+            return roles != null && roles.stream()
+                    .anyMatch(role -> role instanceof Map<?, ?> map && roleKey.equals(map.get("roleKey")));
+        } catch (Exception e) {
+            return false;
         }
     }
 

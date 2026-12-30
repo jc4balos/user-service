@@ -1,0 +1,86 @@
+meta {
+  name: Get all roles
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/roles/get-all?pageIndex=0&itemsPerPage=10&searchParam={{roleName}}&sortBy=role_name&order=ASCENDING
+  body: none
+  auth: none
+}
+
+params:query {
+  pageIndex: 0
+  itemsPerPage: 10
+  searchParam: {{roleName}}
+  sortBy: role_name
+  order: ASCENDING
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    const found = res.getBody().roles.find(r => r.roleKey === bru.getVar("roleKey"));
+    if (found) bru.setVar("roleUUID", found.roleUUID);
+  }
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("pageIndex");
+    expect(res.getBody()).to.have.property("totalPages");
+    expect(res.getBody()).to.have.property("roles");
+  });
+}
+
+docs {
+  # Get all roles
+
+  `GET /api/v1/users/roles/get-all`
+
+  Paged list of **active** roles. `searchParam` matches the role name.
+
+  ## Query parameters (all required)
+
+  | Name | Type | Description |
+  |---|---|---|
+  | pageIndex | int | Zero-based page number |
+  | itemsPerPage | int | Page size, at least 1 |
+  | searchParam | string | Partial match; send empty to list all |
+  | sortBy | string | Database column, e.g. `role_name`, `role_key` |
+  | order | string | `ASCENDING` or `DESCENDING` (case-sensitive) |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "pageIndex": 0,
+    "totalPages": 1,
+    "roles": [
+      {
+        "roleUUID": "9a1b...",
+        "roleName": "Administrator",
+        "roleDescription": "Full access",
+        "roleKey": "ADMIN"
+      }
+    ]
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 500 (expected) | `order` or `sortBy` is invalid | Spring default error body |
+  | 400 | A parameter is missing or not a number | Spring default error body |
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

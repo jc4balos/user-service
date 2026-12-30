@@ -1,0 +1,58 @@
+meta {
+  name: Remove role from user
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/users/roles/remove/{{userUUID}}/{{roleUUID}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Remove role from user
+
+  `DELETE /api/v1/users/roles/remove/{{userUUID}}/{{roleUUID}}`
+
+  Deletes the role assignment. The role itself stays. Tokens already issued keep the role until they expire.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | userUUID | User UUID |
+  | roleUUID | Role UUID |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "message": "Role Administrator successfully removed from Juan Dela Cruz ."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | User not found | User doesn't exist. |
+  | 400 | Role not found | Role doesn't exist. |
+  | 400 | Not assigned | User doesn't have this role. |
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

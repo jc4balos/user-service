@@ -25,6 +25,7 @@ import com.jc4balos.user_service.dto.request.user.ChangePasswordDto;
 import com.jc4balos.user_service.dto.request.user.LoginDto;
 import com.jc4balos.user_service.dto.request.user.ModifyUserInfoDto;
 import com.jc4balos.user_service.dto.request.user.NewUserDto;
+import com.jc4balos.user_service.dto.request.user.ResetPasswordDto;
 import com.jc4balos.user_service.dto.response.role.ViewRoleDto;
 import com.jc4balos.user_service.dto.response.user.LoginResponseDto;
 import com.jc4balos.user_service.dto.response.user.UserCredentialsDto;
@@ -204,6 +205,29 @@ public class UserServiceImpl implements UserService {
         userRepository.save(thisUser);
         Map<String, String> data = Map.of("message", thisUser.getUsername() + " password was successfully modified.");
         ResponseEntity<?> response = new ResponseEntity<>(data, HttpStatus.OK);
+        return CompletableFuture.completedFuture(response);
+    }
+
+    @Override
+    @Transactional
+    @Async
+    public CompletableFuture<ResponseEntity<?>> resetPassword(String userUUID, ResetPasswordDto resetPasswordDto) {
+        User thisUser = userRepository.findByUserUUID(userUUID);
+
+        if (thisUser == null) {
+            throw new RuntimeException("User doesn't exist.");
+        }
+
+        if (!resetPasswordDto.getNewPassword().equals(resetPasswordDto.getConfirmNewPassword())) {
+            throw new RuntimeException("New password and confirm password doesn't match. Please try again.");
+        }
+
+        thisUser.setPassword(bCryptPasswordEncoder.encode(resetPasswordDto.getNewPassword()));
+        userRepository.save(thisUser);
+
+        String message = thisUser.getUsername() + " password was successfully reset.";
+        logger.info(message);
+        ResponseEntity<?> response = new ResponseEntity<>(Map.of("message", message), HttpStatus.OK);
         return CompletableFuture.completedFuture(response);
     }
 

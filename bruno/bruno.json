@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "user-service-api-tests",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

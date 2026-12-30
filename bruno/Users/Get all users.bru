@@ -1,0 +1,102 @@
+meta {
+  name: Get all users
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/get-all?pageIndex=0&itemsPerPage=10&searchParam=&sortBy=first_name&order=ASCENDING
+  body: none
+  auth: none
+}
+
+params:query {
+  pageIndex: 0
+  itemsPerPage: 10
+  searchParam: 
+  sortBy: first_name
+  order: ASCENDING
+}
+
+vars:pre-request {
+  baseUrl: https://localhost
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("pageIndex");
+    expect(res.getBody()).to.have.property("totalPages");
+    expect(res.getBody()).to.have.property("users");
+  });
+}
+
+docs {
+  # Get all users
+  
+  `GET /api/v1/users/get-all`
+  
+  Paged list of **active** users with their active roles.
+  
+  ## Query parameters (all required)
+  
+  | Name | Type | Description |
+  |---|---|---|
+  | pageIndex | int | Zero-based page number |
+  | itemsPerPage | int | Page size, at least 1 |
+  | searchParam | string | Partial match; send empty to list all |
+  | sortBy | string | Database column, e.g. `first_name`, `father_surname`, `username`, `created_at` |
+  | order | string | `ASCENDING` or `DESCENDING` (case-sensitive) |
+  
+  `searchParam` matches first name and the three surnames. It does not match username or email.
+  
+  ## Success: 200 OK
+  
+  ```json
+  {
+    "pageIndex": 0,
+    "totalPages": 1,
+    "users": [
+      {
+        "userUUID": "3f0c...",
+        "firstName": "Juan",
+        "motherSurname": "Santos",
+        "fatherSurname": "Dela Cruz",
+        "husbandSurname": "",
+        "username": "jdelacruz",
+        "email": "juan@example.com",
+        "addressLine1": "123 Rizal St",
+        "addressLine2": "Centro",
+        "addressLine3": "Cagayan",
+        "contactNumber": "09171234567",
+        "birthDate": "1995-05-20",
+        "sex": "MALE",
+        "roles": [
+          {
+            "roleUUID": "9a1b...",
+            "roleName": "Administrator",
+            "roleDescription": "Full access",
+            "roleKey": "ADMIN"
+          }
+        ]
+      }
+    ]
+  }
+  ```
+  
+  
+  
+  ## Errors
+  
+  | Status | When | `message` |
+  |---|---|---|
+  | 500 (expected) | `order` or `sortBy` is invalid | Spring default error body |
+  | 400 | A parameter is missing or not a number | Spring default error body |
+  
+  
+  ## Authentication
+  
+  None enforced. `SecurityConfig` permits every request.
+}

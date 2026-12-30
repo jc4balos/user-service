@@ -1,0 +1,91 @@
+meta {
+  name: Modify user
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/v1/users/modify/{{userUUID}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "firstName": "Juan Miguel",
+    "motherSurname": "Santos",
+    "fatherSurname": "Dela Cruz",
+    "husbandSurname": "",
+    "addressLine1": "456 Mabini St",
+    "addressLine2": "Centro",
+    "addressLine3": "Cagayan",
+    "birthDate": "1995-05-20",
+    "sex": "MALE"
+  }
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Modify user
+
+  `PUT /api/v1/users/modify/{{userUUID}}`
+
+  Replaces the editable profile fields. **Send every field you want to keep**; omitted optional fields become null. Username, email, password and contact number cannot be changed here.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | userUUID | User UUID |
+
+  ## Request body (JSON)
+
+  | Field | Type | Required | Rules / notes |
+  |---|---|---|---|
+  | firstName | string | Yes |  |
+  | fatherSurname | string | Yes |  |
+  | motherSurname | string | No |  |
+  | husbandSurname | string | No |  |
+  | addressLine1-3 | string | No |  |
+  | birthDate | date | Yes | `YYYY-MM-DD` |
+  | sex | enum | Yes | `MALE` or `FEMALE` |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "message": "jdelacruz successfully modified."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Not found | User doesn't exist |
+
+  Validation failures return `400` with one entry per invalid field:
+
+  ```json
+  {
+    "message": {
+      "birthDate": "Birthdate is required."
+    }
+  }
+  ```
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

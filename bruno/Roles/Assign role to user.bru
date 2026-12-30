@@ -1,0 +1,58 @@
+meta {
+  name: Assign role to user
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/roles/assign/{{userUUID}}/{{roleUUID}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Assign role to user
+
+  `POST /api/v1/users/roles/assign/{{userUUID}}/{{roleUUID}}`
+
+  Gives a role to a user. No body. Inactive roles can still be assigned. Log in again to get the role into the token.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | userUUID | User UUID |
+  | roleUUID | Role UUID |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "message": "Role Administrator successfully assigned to Juan Dela Cruz ."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Role not found | Role doesn't exist. |
+  | 400 | User not found | User doesn't exist. |
+  | 409 | Already assigned | The user has already been assigned the role '<roleName>'. |
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

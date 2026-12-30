@@ -1,0 +1,81 @@
+meta {
+  name: Modify role
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/users/roles/modify/{{roleUUID}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "roleName": "{{roleName}} (edited)",
+    "roleDescription": "Updated by Bruno",
+    "roleKey": "{{roleKey}}"
+  }
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Modify role
+
+  `PATCH /api/v1/users/roles/modify/{{roleUUID}}`
+
+  Updates a role. Although this is `PATCH`, **all three fields are required**. Duplicate names and keys are not checked.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | roleUUID | Role UUID |
+
+  ## Request body (JSON)
+
+  | Field | Type | Required | Rules / notes |
+  |---|---|---|---|
+  | roleName | string | Yes | not blank |
+  | roleDescription | string | Yes | not blank |
+  | roleKey | string | Yes | not blank |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "message": "Role Administrator successfully modified."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Not found | Role doesn't exist. |
+
+  Validation failures return `400` with one entry per invalid field:
+
+  ```json
+  {
+    "message": {
+      "roleName": "Role is not valid."
+    }
+  }
+  ```
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}

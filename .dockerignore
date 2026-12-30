@@ -1,0 +1,4 @@
+# The Dockerfile only copies the built jar and .env, so ignore everything else
+*
+!target/*.jar
+!.env

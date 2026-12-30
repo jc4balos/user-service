@@ -1,0 +1,56 @@
+meta {
+  name: Deactivate role
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/users/roles/deactivate/{{roleUUID}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("has expected fields", function () {
+    expect(res.getBody()).to.have.property("message");
+  });
+}
+
+docs {
+  # Deactivate role
+
+  `PATCH /api/v1/users/roles/deactivate/{{roleUUID}}`
+
+  Soft-deletes a role. No body. There is no endpoint to reactivate it.
+
+  ## Path parameters
+
+  | Name | Description |
+  |---|---|
+  | roleUUID | Role UUID |
+
+  ## Success: 200 OK
+
+  ```json
+  {
+    "message": "Role Administrator successfully deactivated."
+  }
+  ```
+
+
+
+  ## Errors
+
+  | Status | When | `message` |
+  |---|---|---|
+  | 400 | Not found | Role doesn't exist. |
+  | 400 | Already inactive | Role is already inactive. |
+
+
+  ## Authentication
+
+  None enforced. `SecurityConfig` permits every request.
+}
